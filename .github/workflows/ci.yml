@@ -60,7 +60,7 @@ jobs:
           python -m pip install -r requirements.txt
       - name: Start Flask application and run tests
         run: |
-          python app.py > /tmp/broadbandcheck-flask.log 2>&1 &
+          python app.py > /tmp/ube-student-status-flask.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
 
@@ -69,14 +69,14 @@ jobs:
               break
             fi
             if ! kill -0 "$server_pid" 2>/dev/null; then
-              cat /tmp/broadbandcheck-flask.log
+              cat /tmp/ube-student-status-flask.log
               exit 1
             fi
             sleep 1
           done
 
           if ! curl --fail --silent http://127.0.0.1:5000/login > /dev/null; then
-            cat /tmp/broadbandcheck-flask.log
+            cat /tmp/ube-student-status-flask.log
             exit 1
           fi
 
@@ -113,11 +113,11 @@ jobs:
       - name: Create package
         run: |
           mkdir -p dist
-          zip -r "dist/broadbandcheck-${{ github.sha }}.zip" . \
+          zip -r "dist/ube-student-status-${{ github.sha }}.zip" . \
             -x ".git/*" ".venv/*" "__pycache__/*" ".pytest_cache/*" "dist/*"
 
       - name: Upload package
         uses: actions/upload-artifact@v4
         with:
-          name: broadbandcheck-${{ github.sha }}
+          name: ube-student-status-${{ github.sha }}
           path: dist/*.zip
