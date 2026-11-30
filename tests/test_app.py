@@ -1,7 +1,7 @@
 import pytest
 
 from app import create_app, hash_password
-from student_portal.models import Student, User, db, username_digest
+from student_portal.models import Student, StudentNote, User, db, username_digest
 
 
 @pytest.fixture
@@ -81,3 +81,46 @@ def test_update_personal_info(app, client, sample_student):
         assert updated_student.full_name == "Alp Updated"
         assert updated_student.email == "alp.updated@email.com"
         assert updated_student.phone == "1234567890"
+
+
+def test_student_can_add_notes_and_dashboard_shows_latest(
+    app, client, sample_student
+):
+    with client.session_transaction() as session:
+        session["user_id"] = sample_student.user.user_ID
+        session["csrf_token"] = "test-csrf-token"
+
+    for note in ("First note", "Most recent note"):
+        response = client.post(
+            "/student-notes",
+            data={"csrf_token": "test-csrf-token", "note_text": note},
+            follow_redirects=True,
+        )
+        assert response.status_code == 200
+
+    assert b"Most recent note" in response.data
+    assert b"First note" not in response.data
+
+    with app.app_context():
+        notes = db.session.scalars(
+            db.select(StudentNote).where(StudentNote.student_ID == 12345)
+        ).all()
+        assert [note.note_text for note in notes] == [
+            "First note",
+            "Most recent note",
+        ]
+        assert all(note.created_at is not None for note in notes)
+
+
+def test_student_note_cannot_be_empty(client, sample_student):
+    with client.session_transaction() as session:
+        session["user_id"] = sample_student.user.user_ID
+        session["csrf_token"] = "test-csrf-token"
+
+    response = client.post(
+        "/student-notes",
+        data={"csrf_token": "test-csrf-token", "note_text": "  "},
+        follow_redirects=True,
+    )
+
+    assert b"A note cannot be empty." in response.data

@@ -42,6 +42,19 @@ class Student(db.Model):
     )
 
 
+class StudentNote(db.Model):
+    __tablename__ = "student_notes"
+
+    note_ID = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    student_ID = db.Column(
+        db.Integer, db.ForeignKey("students.student_ID"), nullable=False
+    )
+    note_text = db.Column(db.Text, nullable=False)
+    created_at = db.Column(
+        db.DateTime, nullable=False, server_default=db.func.current_timestamp()
+    )
+
+
 class User(db.Model):
     __tablename__ = "users"
 

@@ -24,6 +24,7 @@ from werkzeug.serving import WSGIRequestHandler
 from student_portal.config import Config
 from student_portal.models import (
     Student,
+    StudentNote,
     User,
     db,
     initialize_database,
@@ -32,6 +33,7 @@ from student_portal.models import (
 
 USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9_.-]{3,32}$")
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+STUDENT_NOTE_MAX_LENGTH = 2000
 
 
 def hash_password(password):
@@ -189,7 +191,41 @@ def create_app(test_config=None):
         if g.user is None:
             flash("Please sign in to view your details.", "error")
             return redirect(url_for("login"))
-        return render_template("portal/dashboard.html", student=g.user.student)
+        latest_note = db.session.scalar(
+            select(StudentNote)
+            .where(StudentNote.student_ID == g.user.student_ID)
+            .order_by(
+                StudentNote.created_at.desc(), StudentNote.note_ID.desc()
+            )
+            .limit(1)
+        )
+        return render_template(
+            "portal/dashboard.html",
+            student=g.user.student,
+            latest_note=latest_note,
+        )
+
+    @app.route("/student-notes", methods=("POST",))
+    def add_student_note():
+        if g.user is None:
+            flash("Please sign in to add a note.", "error")
+            return redirect(url_for("login"))
+
+        note_text = request.form.get("note_text", "").strip()
+        if not note_text:
+            flash("A note cannot be empty.", "error")
+        elif len(note_text) > STUDENT_NOTE_MAX_LENGTH:
+            flash(
+                f"Notes must be {STUDENT_NOTE_MAX_LENGTH} characters or fewer.",
+                "error",
+            )
+        else:
+            db.session.add(
+                StudentNote(student_ID=g.user.student_ID, note_text=note_text)
+            )
+            db.session.commit()
+            flash("Note added.", "success")
+        return redirect(url_for("dashboard"))
 
     @app.route("/update-personal", methods=("POST",))
     def update_personal():

@@ -37,4 +37,31 @@
       <button type="submit">Update Personal Details</button>
     </form>
   </section>
+
+  <section class="profile-section" aria-labelledby="notes-heading">
+    <h2 id="notes-heading">My Notes</h2>
+    <form method="post" action="{{ url_for('add_student_note') }}"
+      class="student-notes-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="note_text">Add a note</label>
+      <textarea id="note_text" name="note_text" rows="5" maxlength="2000"
+        required></textarea>
+      <button type="submit">Save Note</button>
+    </form>
+
+    <div class="latest-note">
+      <h3>Most Recent Note</h3>
+      {% if latest_note %}
+        <p class="muted">
+          Added
+          <time datetime="{{ latest_note.created_at.isoformat() }}">
+            {{ latest_note.created_at.strftime("%Y-%m-%d %H:%M:%S") }}
+          </time>
+        </p>
+        <p class="note-text">{{ latest_note.note_text }}</p>
+      {% else %}
+        <p class="muted">You have not added any notes yet.</p>
+      {% endif %}
+    </div>
+  </section>
 {% endblock %}
