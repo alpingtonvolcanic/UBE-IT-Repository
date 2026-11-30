@@ -1,7 +1,9 @@
 # UBE Student Portal
 
 A small Flask application for students to sign in, view their personal details,
-and update their name, email address, and phone number.
+and update their name, email address, and phone number. Removed AI functionality on Narration and NoteGeneration. Simplified notes added to each user.
+ Each note is saved as a separate row in the new student_notes model in models.py. 
+ The dashboard in dashboard.html lets a signed-in student add a note and shows their newest note; earlier notes remain stored. DateTime module has been used to name each note.
 
 Persistence uses Flask-SQLAlchemy models for users, students, programme details,
 and visas. Startup migrates the former flat SQLite user table into the related
