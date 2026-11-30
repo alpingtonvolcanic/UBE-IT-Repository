@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Create account · {{ config.APP_NAME }}{% endblock %}
+{% block content %}
+  <section class="container auth-panel auth-panel--wide" aria-labelledby="signup-heading">
+    <h2 id="signup-heading">Register Student</h2>
+    <form method="post" class="auth-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="username">Username</label>
+      <input id="username" name="username" required minlength="3" maxlength="32"
+        pattern="[A-Za-z0-9_.-]+" autocomplete="username">
+      <p class="muted">Use 3-32 letters, numbers, '.', '_' or '-'.</p>
+      <label for="full_name">Full name</label>
+      <input id="full_name" name="full_name" required maxlength="120" autocomplete="name">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required maxlength="254" autocomplete="email">
+      <label for="phone">Phone</label>
+      <input id="phone" name="phone" type="tel" maxlength="32" autocomplete="tel">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required minlength="12"
+        maxlength="128" autocomplete="new-password">
+      <label for="password_confirmation">Confirm password</label>
+      <input id="password_confirmation" name="password_confirmation" type="password"
+        required minlength="12" maxlength="128" autocomplete="new-password">
+      <button type="submit">Save Details</button>
+    </form>
+    <div class="toggle">
+      <p>Already registered? <a href="{{ url_for('login') }}">Login here</a></p>
+    </div>
+  </section>
+{% endblock %}

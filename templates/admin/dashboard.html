@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard · {{ config.APP_NAME }}{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <p class="eyebrow">Administration</p>
+    <h1>Student Records</h1>
+    <p class="intro">{{ students|length }} student account{% if students|length != 1 %}s{% endif %}</p>
+  </header>
+
+  <section class="profile-section" aria-labelledby="students-heading">
+    <h2 id="students-heading">Students</h2>
+    {% if students %}
+      <div class="student-record-list">
+        {% for student in students %}
+          <article class="student-record">
+            <header class="student-record-header">
+              <h3>{{ student.full_name or "Unnamed student" }}</h3>
+              <span>Student ID {{ student.student_ID }}</span>
+            </header>
+            <dl class="student-details">
+              <div><dt>Email</dt><dd>{{ student.email or "Not provided" }}</dd></div>
+              <div><dt>Phone</dt><dd>{{ student.phone or "Not provided" }}</dd></div>
+              <div><dt>Account created</dt><dd>{{ student.user.created_at }}</dd></div>
+            </dl>
+            <form method="post"
+              action="{{ url_for('update_student_notes', student_id=student.student_ID) }}"
+              class="student-notes-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <label for="admin-notes-{{ student.student_ID }}">Notes</label>
+              <textarea id="admin-notes-{{ student.student_ID }}" name="admin_notes"
+                rows="5" maxlength="2000"
+                placeholder="Add notes for this student...">{{ student.notes }}</textarea>
+              <button type="submit">Save Notes</button>
+            </form>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">No student accounts have been registered.</p>
+    {% endif %}
+  </section>
+{% endblock %}

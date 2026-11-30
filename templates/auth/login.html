@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Student Portal · Login{% endblock %}
+{% block content %}
+  <section class="container auth-panel" aria-labelledby="login-heading">
+    <h2 id="login-heading">Student Login</h2>
+    <form method="post" class="auth-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="username">Username</label>
+      <input id="username" name="username" required maxlength="32" autocomplete="username">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required autocomplete="current-password">
+      <button type="submit">Login</button>
+    </form>
+    <div class="toggle">
+      <p>New student? <a href="{{ url_for('signup') }}">Register here</a></p>
+    </div>
+    <div class="admin-section">
+      <p>Administrator Access</p>
+      <a href="{{ url_for('admin_login') }}" class="admin-btn">Admin Login</a>
+    </div>
+  </section>
+{% endblock %}

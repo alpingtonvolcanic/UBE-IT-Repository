@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard · {{ config.APP_NAME }}{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <p class="eyebrow">Student services</p>
+    <h1>Student Dashboard</h1>
+    <p class="intro">View and update your personal details.</p>
+  </header>
+
+  <section class="profile-section" aria-labelledby="personal-details-heading">
+    <h2 id="personal-details-heading">Personal Details</h2>
+    <form method="post" action="{{ url_for('update_personal') }}" class="profile-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="profile-grid">
+        <div>
+          <label for="full_name">Full Name</label>
+          <input id="full_name" name="full_name" value="{{ student.full_name }}"
+            required maxlength="120" autocomplete="name">
+        </div>
+        <div>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" value="{{ student.email or '' }}"
+            required maxlength="254" autocomplete="email">
+        </div>
+        <div>
+          <label for="student_id">Student ID</label>
+          <input id="student_id" value="{{ student.student_ID }}" readonly>
+        </div>
+        <div>
+          <label for="phone">Phone</label>
+          <input id="phone" name="phone" type="tel" value="{{ student.phone or '' }}"
+            maxlength="32" autocomplete="tel">
+        </div>
+      </div>
+      <button type="submit">Update Personal Details</button>
+    </form>
+  </section>
+{% endblock %}

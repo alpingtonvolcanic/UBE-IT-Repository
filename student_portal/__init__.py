@@ -1,0 +1,1 @@
+"""Configuration and SQLAlchemy models for the UBE Student Portal."""
