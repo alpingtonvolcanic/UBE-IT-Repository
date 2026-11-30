@@ -58,6 +58,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
       - name: Start Flask application and run tests
         run: |
           python app.py > /tmp/ube-student-status-flask.log 2>&1 &
