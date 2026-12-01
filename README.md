@@ -10,10 +10,9 @@ Custom Script #2
 
 Custom Script #1/#2 are currently left empty for future additions.
 
-Persistence uses Flask-SQLAlchemy models for user accounts, technician profiles,
+Flask-SQLAlchemy models used for user accounts, technician profiles,
 programme details, technician notes, and the shared script library. The local
-database is created from the technician schema; reset older student-portal
-databases before using this version.
+database is created from the technician schema, all scripts can be amended via the admin portal and these are default/same for all technicians.
 
 ## Security
 
