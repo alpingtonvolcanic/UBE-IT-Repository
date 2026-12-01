@@ -11,7 +11,7 @@
     <main class="shell{% if request.endpoint in ['login', 'signup', 'admin_login'] %} auth-page{% endif %}">
       <header class="ribbon">
         <div class="ribbon-content">
-          <a class="brand" href="{{ url_for('index') }}">UBE Student Record Update</a>
+          <a class="brand" href="{{ url_for('index') }}">UBE IT Repository</a>
         <nav class="portal-nav" aria-label="Main navigation">
           {% if session.get("admin_logged_in") %}
             <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>

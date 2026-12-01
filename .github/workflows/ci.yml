@@ -35,7 +35,7 @@ jobs:
         run: python -m ruff check .
 
       - name: Run Bandit
-        run: python -m bandit -r app.py student_portal
+        run: python -m bandit -r app.py technician_portal
 
       - name: Audit dependencies
         run: python -m pip_audit
@@ -61,7 +61,7 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Start Flask application and run tests
         run: |
-          python app.py > /tmp/ube-student-status-flask.log 2>&1 &
+          python app.py > /tmp/ube-it-repository-flask.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
 
@@ -70,14 +70,14 @@ jobs:
               break
             fi
             if ! kill -0 "$server_pid" 2>/dev/null; then
-              cat /tmp/ube-student-status-flask.log
+              cat /tmp/ube-it-repository-flask.log
               exit 1
             fi
             sleep 1
           done
 
           if ! curl --fail --silent http://127.0.0.1:5000/login > /dev/null; then
-            cat /tmp/ube-student-status-flask.log
+            cat /tmp/ube-it-repository-flask.log
             exit 1
           fi
 
@@ -114,11 +114,11 @@ jobs:
       - name: Create package
         run: |
           mkdir -p dist
-          zip -r "dist/ube-student-status-${{ github.sha }}.zip" . \
+          zip -r "dist/ube-it-repository-${{ github.sha }}.zip" . \
             -x ".git/*" ".venv/*" "__pycache__/*" ".pytest_cache/*" "dist/*"
 
       - name: Upload package
         uses: actions/upload-artifact@v4
         with:
-          name: ube-student-status-${{ github.sha }}
+          name: ube-it-repository-${{ github.sha }}
           path: dist/*.zip

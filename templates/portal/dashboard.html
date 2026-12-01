@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 
-{% block title %}Student Dashboard · {{ config.APP_NAME }}{% endblock %}
+{% block title %}Technician Dashboard · {{ config.APP_NAME }}{% endblock %}
 
 {% block content %}
   <header class="page-header">
-    <p class="eyebrow">Student services</p>
-    <h1>Student Dashboard</h1>
+    <p class="eyebrow">Technician repository</p>
+    <h1>Technician Dashboard</h1>
     <p class="intro">View and update your personal details.</p>
   </header>
 
@@ -16,21 +16,21 @@
       <div class="profile-grid">
         <div>
           <label for="full_name">Full Name</label>
-          <input id="full_name" name="full_name" value="{{ student.full_name }}"
+          <input id="full_name" name="full_name" value="{{ technician.full_name }}"
             required maxlength="120" autocomplete="name">
         </div>
         <div>
           <label for="email">Email</label>
-          <input id="email" name="email" type="email" value="{{ student.email or '' }}"
+          <input id="email" name="email" type="email" value="{{ technician.email or '' }}"
             required maxlength="254" autocomplete="email">
         </div>
         <div>
-          <label for="student_id">Student ID</label>
-          <input id="student_id" value="{{ student.student_ID }}" readonly>
+          <label for="technician_id">Technician ID</label>
+          <input id="technician_id" value="{{ technician.technician_ID }}" readonly>
         </div>
         <div>
           <label for="phone">Phone</label>
-          <input id="phone" name="phone" type="tel" value="{{ student.phone or '' }}"
+          <input id="phone" name="phone" type="tel" value="{{ technician.phone or '' }}"
             maxlength="32" autocomplete="tel">
         </div>
       </div>
@@ -38,30 +38,18 @@
     </form>
   </section>
 
-  <section class="profile-section" aria-labelledby="notes-heading">
-    <h2 id="notes-heading">My Notes</h2>
-    <form method="post" action="{{ url_for('add_student_note') }}"
-      class="student-notes-form">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-      <label for="note_text">Add a note</label>
-      <textarea id="note_text" name="note_text" rows="5" maxlength="2000"
-        required></textarea>
-      <button type="submit">Save Note</button>
-    </form>
-
-    <div class="latest-note">
-      <h3>Most Recent Note</h3>
-      {% if latest_note %}
-        <p class="muted">
-          Added
-          <time datetime="{{ latest_note.created_at.isoformat() }}">
-            {{ latest_note.created_at.strftime("%Y-%m-%d %H:%M:%S") }}
-          </time>
-        </p>
-        <p class="note-text">{{ latest_note.note_text }}</p>
-      {% else %}
-        <p class="muted">You have not added any notes yet.</p>
-      {% endif %}
-    </div>
+  <section class="profile-section" aria-labelledby="scripts-heading">
+    <h2 id="scripts-heading">Approved Scripts</h2>
+    {% for script in scripts %}
+      <article class="script-card">
+        <h3>{{ script.title }}</h3>
+        <label for="script-content-{{ script.script_ID }}">Script text</label>
+        <textarea id="script-content-{{ script.script_ID }}"
+          rows="12" readonly>{{ script.script_text }}</textarea>
+      </article>
+    {% else %}
+      <p class="muted">No scripts are available yet.</p>
+    {% endfor %}
   </section>
+
 {% endblock %}

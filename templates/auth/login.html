@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Student Portal · Login{% endblock %}
+{% block title %}Technician Login · {{ config.APP_NAME }}{% endblock %}
 {% block content %}
   <section class="container auth-panel" aria-labelledby="login-heading">
     <h2 id="login-heading">Sign in</h2>
@@ -12,7 +12,7 @@
       <button type="submit">Login</button>
     </form>
     <div class="toggle">
-      <p>New student? <a href="{{ url_for('signup') }}">Register here</a></p>
+      <p>New technician? <a href="{{ url_for('signup') }}">Register here</a></p>
     </div>
     <div class="admin-section">
       <p>Administrator Access</p>

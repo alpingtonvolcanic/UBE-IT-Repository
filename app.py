@@ -21,10 +21,11 @@ from sqlalchemy.orm import joinedload
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.serving import WSGIRequestHandler
 
-from student_portal.config import Config
-from student_portal.models import (
-    Student,
-    StudentNote,
+from technician_portal.config import Config
+from technician_portal.models import (
+    KnowledgeBaseScript,
+    Technician,
+    TechnicianNote,
     User,
     db,
     initialize_database,
@@ -33,7 +34,7 @@ from student_portal.models import (
 
 USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9_.-]{3,32}$")
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-STUDENT_NOTE_MAX_LENGTH = 2000
+TECHNICIAN_NOTE_MAX_LENGTH = 2000
 
 
 def hash_password(password):
@@ -167,16 +168,16 @@ def create_app(test_config=None):
             if error:
                 flash(error, "error")
             else:
-                student = Student(full_name=full_name, email=email, phone=phone)
+                technician = Technician(full_name=full_name, email=email, phone=phone)
                 user = User(
-                    student=student,
+                    technician=technician,
                     username_hash=username_digest(username, app.config["SECRET_KEY"]),
                     password_hash=hash_password(password),
                 )
                 db.session.add(user)
                 try:
                     db.session.flush()
-                    student.user_ID = user.user_ID
+                    technician.user_ID = user.user_ID
                     db.session.commit()
                 except IntegrityError:
                     db.session.rollback()
@@ -192,21 +193,25 @@ def create_app(test_config=None):
             flash("Please sign in to view your details.", "error")
             return redirect(url_for("login"))
         latest_note = db.session.scalar(
-            select(StudentNote)
-            .where(StudentNote.student_ID == g.user.student_ID)
+            select(TechnicianNote)
+            .where(TechnicianNote.technician_ID == g.user.technician_ID)
             .order_by(
-                StudentNote.created_at.desc(), StudentNote.note_ID.desc()
+                TechnicianNote.created_at.desc(), TechnicianNote.note_ID.desc()
             )
             .limit(1)
         )
+        scripts = db.session.scalars(
+            select(KnowledgeBaseScript).order_by(KnowledgeBaseScript.display_order)
+        ).all()
         return render_template(
             "portal/dashboard.html",
-            student=g.user.student,
+            technician=g.user.technician,
             latest_note=latest_note,
+            scripts=scripts,
         )
 
-    @app.route("/student-notes", methods=("POST",))
-    def add_student_note():
+    @app.route("/technician-notes", methods=("POST",))
+    def add_technician_note():
         if g.user is None:
             flash("Please sign in to add a note.", "error")
             return redirect(url_for("login"))
@@ -214,14 +219,16 @@ def create_app(test_config=None):
         note_text = request.form.get("note_text", "").strip()
         if not note_text:
             flash("A note cannot be empty.", "error")
-        elif len(note_text) > STUDENT_NOTE_MAX_LENGTH:
+        elif len(note_text) > TECHNICIAN_NOTE_MAX_LENGTH:
             flash(
-                f"Notes must be {STUDENT_NOTE_MAX_LENGTH} characters or fewer.",
+                f"Notes must be {TECHNICIAN_NOTE_MAX_LENGTH} characters or fewer.",
                 "error",
             )
         else:
             db.session.add(
-                StudentNote(student_ID=g.user.student_ID, note_text=note_text)
+                TechnicianNote(
+                    technician_ID=g.user.technician_ID, note_text=note_text
+                )
             )
             db.session.commit()
             flash("Note added.", "success")
@@ -232,9 +239,9 @@ def create_app(test_config=None):
         if g.user is None:
             return redirect(url_for("login"))
 
-        student = g.user.student
-        if student is None:
-            flash("Student record not found.", "error")
+        technician = g.user.technician
+        if technician is None:
+            flash("Technician record not found.", "error")
             return redirect(url_for("dashboard"))
         full_name = request.form.get("full_name", "").strip()
         email = request.form.get("email", "").strip()
@@ -246,9 +253,9 @@ def create_app(test_config=None):
         elif len(phone) > 32:
             flash("Phone number must be 32 characters or fewer.", "error")
         else:
-            student.full_name = full_name
-            student.email = email
-            student.phone = phone
+            technician.full_name = full_name
+            technician.email = email
+            technician.phone = phone
             try:
                 db.session.commit()
             except IntegrityError:
@@ -289,15 +296,48 @@ def create_app(test_config=None):
         if not session.get("admin_logged_in"):
             flash("Please sign in as an administrator.", "error")
             return redirect(url_for("admin_login"))
-        students = db.session.scalars(
-            select(Student)
-            .options(joinedload(Student.user))
-            .order_by(Student.full_name, Student.student_ID)
+        technicians = db.session.scalars(
+            select(Technician)
+            .options(joinedload(Technician.user))
+            .order_by(Technician.full_name, Technician.technician_ID)
         ).all()
-        return render_template("admin/dashboard.html", students=students)
+        scripts = db.session.scalars(
+            select(KnowledgeBaseScript).order_by(
+                KnowledgeBaseScript.display_order
+            )
+        ).all()
+        return render_template(
+            "admin/dashboard.html",
+            technicians=technicians,
+            scripts=scripts,
+        )
 
-    @app.route("/admin/students/<int:student_id>/notes", methods=("POST",))
-    def update_student_notes(student_id):
+    @app.route("/admin/scripts/<int:script_id>", methods=("POST",))
+    def update_knowledge_base_script(script_id):
+        if not session.get("admin_logged_in"):
+            flash("Please sign in as an administrator.", "error")
+            return redirect(url_for("admin_login"))
+
+        script = db.session.get(KnowledgeBaseScript, script_id)
+        if script is None:
+            flash("That script does not exist.", "error")
+            return redirect(url_for("admin_dashboard"))
+
+        title = request.form.get("title", "").strip()
+        if not title or len(title) > 120:
+            flash("Script titles must be between 1 and 120 characters.", "error")
+            return redirect(url_for("admin_dashboard"))
+
+        script.title = title
+        script.script_text = request.form.get("script_text", "")
+        db.session.commit()
+        flash("Script saved.", "success")
+        return redirect(url_for("admin_dashboard"))
+
+    @app.route(
+        "/admin/technicians/<int:technician_id>/notes", methods=("POST",)
+    )
+    def update_technician_notes(technician_id):
         if not session.get("admin_logged_in"):
             flash("Please sign in as an administrator.", "error")
             return redirect(url_for("admin_login"))
@@ -306,18 +346,18 @@ def create_app(test_config=None):
         if len(notes) > 2000:
             flash("Admin notes must be 2000 characters or fewer.", "error")
         else:
-            student = db.session.get(Student, student_id)
-            if student is None:
-                flash("That student account does not exist.", "error")
+            technician = db.session.get(Technician, technician_id)
+            if technician is None:
+                flash("That technician account does not exist.", "error")
             else:
-                student.notes = notes
+                technician.notes = notes
                 try:
                     db.session.commit()
                 except IntegrityError:
                     db.session.rollback()
-                    flash("Unable to save student notes.", "error")
+                    flash("Unable to save technician notes.", "error")
                 else:
-                    flash("Student notes saved.", "success")
+                    flash("Technician notes saved.", "success")
         return redirect(url_for("admin_dashboard"))
 
     @app.route("/admin/logout", methods=("POST",))
@@ -328,8 +368,8 @@ def create_app(test_config=None):
     return app
 
 
-class UBEStudentPortalRequestHandler(WSGIRequestHandler):
-    server_version = "UBE Student Portal"
+class UBEITRepositoryRequestHandler(WSGIRequestHandler):
+    server_version = "UBE IT Repository"
     sys_version = ""
 
 
@@ -341,5 +381,5 @@ if __name__ == "__main__":
         debug=os.environ.get("FLASK_DEBUG", "").lower() == "true",
         host=os.environ.get("HOST", "127.0.0.1"),
         port=int(os.environ.get("PORT", "5000")),
-        request_handler=UBEStudentPortalRequestHandler,
+        request_handler=UBEITRepositoryRequestHandler,
     )

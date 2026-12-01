@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 class Config:
-    APP_NAME = "UBE Student Portal"
+    APP_NAME = "UBE IT Repository"
     SECRET_KEY = os.environ.get("SECRET_KEY") or secrets.token_urlsafe(32)
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"

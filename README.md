@@ -10,9 +10,10 @@ Custom Script #2
 
 Custom Script #1/#2 are currently left empty for future additions.
 
-Persistence uses Flask-SQLAlchemy models for users, students, programme details,
-and visas. Startup migrates the former flat SQLite user table into the related
-model tables while retaining account hashes and student Notes.
+Persistence uses Flask-SQLAlchemy models for user accounts, technician profiles,
+programme details, technician notes, and the shared script library. The local
+database is created from the technician schema; reset older student-portal
+databases before using this version.
 
 ## Security
 
@@ -41,19 +42,28 @@ deployment. Set `DATABASE_PATH` to choose another SQLite file, or set
 `DATABASE_URL` to use PostgreSQL. Set `SESSION_COOKIE_SECURE=true` when serving
 the application over HTTPS.
 
+## Accounts
+
+There are no hard-coded user accounts, in order to view the pre-approved scripts, please create a technician account.
+There is a hardcoded admin account: admin admin123
+
+
 ## Routes
 
 | Method | Route | Description | Access |
 | --- | --- | --- | --- |
 | `GET` | `/` | Redirect to sign-in or the dashboard. | Public |
-| `GET`, `POST` | `/login` | Authenticate a student. | Public |
-| `GET`, `POST` | `/signup` | Create an account and initial profile. | Public |
-| `GET` | `/dashboard` | View the signed-in student's personal details. | Authenticated |
+| `GET`, `POST` | `/login` | Authenticate a technician. | Public |
+| `GET`, `POST` | `/signup` | Create a technician account and profile. | Public |
+| `GET` | `/dashboard` | View the signed-in technician's personal details and scripts. | Authenticated |
+| `POST` | `/technician-notes` | Add a technician note. | Authenticated |
 | `POST` | `/update-personal` | Update name, email, and phone. | Authenticated |
 | `POST` | `/logout` | End the current session. | Authenticated |
 | `GET` | `/admin` | Display administrator sign-in. | Public |
 | `POST` | `/admin/login` | Authenticate the administrator. | Public |
-| `GET` | `/admin/dashboard` | View the student roster. | Administrator |
+| `GET` | `/admin/dashboard` | Edit approved scripts and view the technician roster. | Administrator |
+| `POST` | `/admin/scripts/<script_id>` | Update an approved script. | Administrator |
+| `POST` | `/admin/technicians/<technician_id>/notes` | Update technician notes. | Administrator |
 | `POST` | `/admin/logout` | End the administrator session. | Administrator |
 
 Admin sign-in defaults to `admin` / `admin123` for local demonstration. This
